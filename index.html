@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dharanivel Aquarium Shop</title>
+
+<style>
+body{font-family:Arial;margin:0;background:#eef6fb}
+header{background:linear-gradient(90deg,#006d77,#00afb9);color:#fff;text-align:center;padding:15px}
+section{padding:20px}
+.grid{display:flex;flex-wrap:wrap;gap:15px;justify-content:center}
+.card{background:#fff;padding:15px;border-radius:12px;width:200px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.1);transition:0.3s}
+.card:hover{transform:translateY(-5px)}
+.card:active{transform:scale(0.95);background:#caf0f8}
+.card img{width:100%;height:120px;object-fit:cover;border-radius:8px}
+
+.profile{display:flex;align-items:center;justify-content:center;gap:15px;margin-top:10px}
+.profile img{width:70px;height:70px;border-radius:50%;border:3px solid #fff;object-fit:cover}
+
+button{background:#219ebc;color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;transition:0.2s}
+button:hover{transform:scale(1.05)}
+button:active{transform:scale(0.9);background:#0077b6}
+
+.cart{background:#fff;padding:15px;margin-top:20px;border-radius:10px}
+.qty-btn{padding:3px 8px;margin:0 3px}
+
+input,textarea{width:100%;padding:8px;margin:5px 0;border-radius:5px;border:1px solid #ccc;box-sizing:border-box}
+
+.location-box{background:#f0f8ff;padding:12px;border-radius:8px;margin:10px 0;border:1px solid #bde0fe}
+.location-options{display:flex;gap:10px;margin:8px 0;flex-wrap:wrap}
+
+.success{background:#d4edda;color:#155724;padding:10px;margin-top:15px;border-radius:8px}
+
+footer{background:#023047;color:#fff;text-align:center;padding:10px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>AQUA VEL AQUARIUM SHOP</h1>
+<p>Live Fish Online Store</p>
+<p>🐠 AQUA VEL | Aquarium Store</p>
+
+
+<div class="profile">
+<img src="myphoto.png.jpeg">
+<div>
+<p>@aqualifetips</p>
+<button onclick="openInsta()">FOLLOW MY INSTAGRAM</button>
+</div>
+</div>
+</header>
+
+<section>
+<h2>Fish Collection</h2>
+<div class="grid" id="Fish Collection"></div>
+
+<h2>Accessories</h2>
+<div class="grid" id="Accessories"></div>
+
+<h2>Fish Food</h2>
+<div class="grid" id="Fish Food"></div>
+
+<div class="cart">
+<h2>Cart</h2>
+
+<ul id="cartList"></ul>
+<h3 id="totalPrice">Total: ₹0</h3>
+
+<button onclick="clearCart()">Clear Cart</button>
+
+<form onsubmit="handleSubmit(event)">
+<h3>Customer Details</h3>
+
+<input id="name" placeholder="Name" required>
+<textarea id="address" placeholder="Address" required></textarea>
+<input id="pincode" placeholder="Pincode (6 digits)" maxlength="6" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
+<input id="phone" placeholder="Phone" maxlength="10" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" required>
+
+<div class="location-box">
+<p><strong>Delivery Location: Live Location or Another Location?</strong></p>
+<div class="location-options">
+<button type="button" onclick="chooseLiveLocation()">Live Location</button>
+<button type="button" onclick="chooseAnotherLocation()">Another Location</button>
+</div>
+
+<p id="locationText"></p>
+
+<div id="anotherLocationBox" style="display:none;">
+<p style="font-size:13px;margin:4px 0;">Google Maps opened! Select the exact location, copy the link, and paste it below:</p>
+<input id="customMapLink" placeholder="Paste Google Maps location link here">
+</div>
+</div>
+
+<button type="submit">Place Order</button>
+</form>
+
+<div id="successBox"></div>
+</div>
+</section>
+
+<footer>
+<p>© 2026 AquaLife</p>
+</footer>
+
+<script>
+
+// ==========================================
+// EASY ITEMS LIST — Add, edit, or remove items here!
+// Use your GitHub image file name (e.g. "goldfish.jpg" or "images/goldfish.jpg") or any URL.
+// ==========================================
+const PRODUCTS = [
+  // Fish Collection
+  { category: "Fish Collection", cartName: "Goldfish", title: "Goldfish (PAIR)", price: 100, img: "https://i.pinimg.com/736x/f1/81/56/f18156fe51755d3c3241976ac0617348.jpg" },
+  { category: "Fish Collection", cartName: "Fancy Guppy", title: "Fancy Guppy (PAIR)", price: 50, img: "https://coburgaquarium.com.au/cdn/shop/files/CoburgAquariumBluetigerguppy.jpg?v=1698036353" },
+  { category: "Fish Collection", cartName: "Betta", title: "Betta Fullmoon(MALE)", price: 100, img: "https://5.imimg.com/data5/GY/VH/LC/ANDROID-67940375/1561970263608-jpg.jpg" },
+
+  // Accessories
+  { category: "Accessories", cartName: "Filter", title: "Aquarium Filter", price: 200, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVao0UuoNxK_ykkn9TUIMJF2VV3iXRe7U-gg&s" },
+  { category: "Accessories", cartName: "Air Pump", title: "Air Pump<br>(1M Tube FREE)", price: 200, img: "https://5.imimg.com/data5/SELLER/Default/2025/3/494337457/DQ/IJ/OS/125358341/sobo-sb-548a-aquarium-air-pump-500x500.jpg" },
+  { category: "Accessories", cartName: "LED Light", title: "LED Light", price: 200, img: "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRtL1MV5IftGnSO2Koqy2ndTXS05zmn1IWQQCZLnYwsIxv5j3boQ-db5rUgFi-sOumCtpDHrN5clWh3pyMmwf8VS_5ARe2AktA448x2gLkF3lZuqoXS2dzeAA" },
+
+  // Fish Food
+  { category: "Fish Food", cartName: "TAIYO Fish Food 200 g", title: "TAIYO Fish Food 200 g", price: 120, img: "https://cdn.grofers.com/da/cms-assets/cms/product/633203f2-a760-4ee2-9b3a-4d880d6202d6.jpg" },
+  { category: "Fish Food", cartName: "Horizone Royal Breeding Feed for Guppy 22g", title: "Horizone Royal Breeding Feed for Guppy 22g", price: 80, img: "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQpaWZlBuwNSdz9UtTTDBFooIsZKRMkCTKql8dFJPNpaOP20Iy62FvgJ8aW6RoiE7Bel9S1_GilxSdydcFt7pIVZ_KyJO5cUc4HEWY5p-WmyEmc5SV8A6VUhw" },
+  { category: "Fish Food", cartName: "Royal Betta Pellet Fish Feed 22g", title: "Royal Betta Pellet Fish Feed 22g", price: 90, img: "https://m.media-amazon.com/images/I/61wwULeqYYL.jpg" }
+];
+
+let cart = {};
+let mapLink = "";
+let locationType = "";
+let prices = {};
+let DELIVERY = 100;
+
+function renderProducts(){
+  prices = {};
+  document.querySelectorAll(".grid").forEach(grid => grid.innerHTML = "");
+
+  PRODUCTS.forEach(item => {
+    prices[item.cartName] = item.price;
+    const grid = document.getElementById(item.category);
+    if(!grid) return;
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <img src="${item.img}" alt="${item.cartName}">
+      <h3>${item.title}</h3>
+      <p>₹${item.price}</p>
+      <button onclick="addToCart('${item.cartName.replace(/'/g, "\\'")}')">Add</button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function openInsta(){
+window.open("https://www.instagram.com/aqualifetips");
+}
+
+function addToCart(item){
+cart[item] = (cart[item] || 0) + 1;
+displayCart();
+}
+
+function changeQty(item,change){
+cart[item] += change;
+if(cart[item] <= 0) delete cart[item];
+displayCart();
+}
+
+function clearCart(){
+cart = {};
+displayCart();
+}
+
+function displayCart(){
+let list = document.getElementById('cartList');
+list.innerHTML = '';
+
+let total = 0;
+
+if(Object.keys(cart).length === 0){
+list.innerHTML = "<p>Cart is empty</p>";
+document.getElementById('totalPrice').innerText = "Total: ₹0";
+return;
+}
+
+for(let item in cart){
+let unitPrice = prices[item] || 0;
+let itemTotal = unitPrice * cart[item];
+total += itemTotal;
+
+let li = document.createElement('li');
+li.innerHTML = `${item} (₹${unitPrice}) 
+<button class='qty-btn' onclick="changeQty('${item.replace(/'/g, "\\'")}',-1)">-</button>
+${cart[item]}
+<button class='qty-btn' onclick="changeQty('${item.replace(/'/g, "\\'")}',1)">+</button>
+= ₹${itemTotal}`;
+list.appendChild(li);
+}
+
+total += DELIVERY;
+
+document.getElementById('totalPrice').innerText = 
+"Total: ₹" + total + " (₹100 Delivery included)";
+}
+
+function chooseLiveLocation(){
+locationType = "live";
+document.getElementById('anotherLocationBox').style.display = "none";
+document.getElementById('locationText').innerHTML = "Getting your live location...";
+
+if(navigator.geolocation){
+navigator.geolocation.getCurrentPosition(pos=>{
+let lat = pos.coords.latitude;
+let lng = pos.coords.longitude;
+
+mapLink = `https://www.google.com/maps?q=${lat},${lng}`;
+
+document.getElementById('locationText').innerHTML =
+`✅ Live Location Selected: <a href="${mapLink}" target="_blank">Open in Google Maps</a>`;
+}, err=>{
+alert("Unable to get live location. Please allow location access or choose Another Location.");
+document.getElementById('locationText').innerHTML = "";
+}, { enableHighAccuracy: true });
+}else{
+alert("Location not supported");
+}
+}
+
+function chooseAnotherLocation(){
+locationType = "another";
+mapLink = "";
+document.getElementById('locationText').innerHTML = "";
+document.getElementById('anotherLocationBox').style.display = "block";
+window.open("https://www.google.com/maps", "_blank");
+}
+
+function handleSubmit(e){
+e.preventDefault();
+
+let name = document.getElementById('name').value.trim();
+let address = document.getElementById('address').value.trim();
+let phone = document.getElementById('phone').value.trim();
+let pincode = document.getElementById('pincode').value.trim();
+
+if(address.length < 10){
+alert("Enter full address");
+return;
+}
+
+if(!/^\d{10}$/.test(phone)){
+alert("Enter valid 10-digit phone number");
+return;
+}
+
+if(!/^\d{6}$/.test(pincode)){
+alert("Enter valid 6-digit pincode");
+return;
+}
+
+if(Object.keys(cart).length === 0){
+alert("Cart is empty");
+return;
+}
+
+let finalLocationLink = "";
+
+if(locationType === "live"){
+if(!mapLink){
+alert("Please wait for your Live Location to load or click Live Location again.");
+return;
+}
+finalLocationLink = mapLink;
+}else if(locationType === "another"){
+let customLink = document.getElementById('customMapLink').value.trim();
+if(!customLink){
+alert("Please paste the Google Maps link for Another Location.");
+return;
+}
+finalLocationLink = customLink;
+}else{
+alert("Please select Live Location or Another Location first.");
+return;
+}
+
+let total = 0;
+let cartText = "";
+
+for(let item in cart){
+let unitPrice = prices[item] || 0;
+let itemTotal = unitPrice * cart[item];
+total += itemTotal;
+cartText += `• ${item} x${cart[item]} (₹${itemTotal})\n`;
+}
+
+total += DELIVERY;
+
+let msg = `🐟 *Dharanivel Aquarium Order*
+
+👤 Name: ${name}
+📞 Phone: ${phone}
+📍 Address: ${address}
+📮 Pincode: ${pincode}
+
+🛒 Items:
+${cartText}
+
+🚚 Delivery: ₹100 (Tamil Nadu)
+💰 Total: ₹${total}
+
+📍 Location (${locationType === "live" ? "Live Location" : "Another Location"}):
+${finalLocationLink}`;
+
+window.open(`https://wa.me/919789646209?text=${encodeURIComponent(msg)}`);
+
+document.getElementById('successBox').innerHTML =
+`<div class='success'>Order Sent Successfully!</div>`;
+}
+
+renderProducts();
+
+</script>
+
+</body>
+</html>
