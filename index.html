@@ -8,8 +8,7 @@
 <style>
 body{font-family:Arial;margin:0;background:#eef6fb}
 header{
-  background:linear-gradient(rgba(0,109,119,0.72),rgba(0,175,185,0.72)),url("Aqua Vel Underwater Brand Banner.png") center/cover no-repeat;
-  aspect-ratio:16/5;
+  background:linear-gradient(rgba(2,48,71,0.58),rgba(0,109,119,0.68)),url("Aqua Vel Underwater Brand Banner.png") center/cover no-repeat;
   min-height:240px;
   display:flex;
   flex-direction:column;
@@ -17,9 +16,12 @@ header{
   align-items:center;
   color:#fff;
   text-align:center;
-  padding:15px;
-  box-sizing:border-box
+  padding:24px 15px;
+  box-sizing:border-box;
+  gap:6px
 }
+header h1{margin:0;font-size:clamp(22px,5vw,34px);text-shadow:0 2px 8px rgba(0,0,0,0.45)}
+header p{margin:2px 0;font-size:clamp(13px,3.2vw,16px);text-shadow:0 1px 6px rgba(0,0,0,0.45)}
 section{padding:20px}
 .grid{display:flex;flex-wrap:wrap;gap:15px;justify-content:center}
 .card{background:#fff;padding:15px;border-radius:12px;width:200px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.1);transition:0.3s}
@@ -27,8 +29,19 @@ section{padding:20px}
 .card:active{transform:scale(0.95);background:#caf0f8}
 .card img{width:100%;height:120px;object-fit:cover;border-radius:8px}
 
-.profile{display:flex;align-items:center;justify-content:center;gap:15px;margin-top:10px}
-.profile img{width:105px;height:105px;border-radius:50%;border:3px solid #fff;object-fit:cover}
+.profile{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px;flex-wrap:wrap;background:rgba(2,48,71,0.35);padding:10px 16px;border-radius:14px}
+.profile img{width:105px;height:105px;border-radius:50%;border:3px solid #fff;object-fit:cover;flex-shrink:0}
+.profile-info{text-align:left}
+.profile-info p{margin:0 0 8px 0;font-weight:bold}
+
+@media (max-width:520px){
+  header{padding:20px 12px;min-height:220px}
+  .profile{flex-direction:column;gap:8px;padding:10px 14px}
+  .profile img{width:92px;height:92px}
+  .profile-info{text-align:center}
+  section{padding:14px}
+  .card{width:calc(50% - 12px);min-width:140px;padding:12px;box-sizing:border-box}
+}
 
 button{background:#219ebc;color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;transition:0.2s}
 button:hover{transform:scale(1.05)}
@@ -55,10 +68,9 @@ footer{background:#023047;color:#fff;text-align:center;padding:10px}
 <p>Live Fish Online Store</p>
 <p>🐠 AQUA VEL | Aquarium Store</p>
 
-
 <div class="profile">
-<img src="Logo 2.png">
-<div>
+<img src="Logo 2.png" alt="Aqua Vel Logo">
+<div class="profile-info">
 <p>@aqualifetips</p>
 <button onclick="openInsta()">FOLLOW MY INSTAGRAM</button>
 </div>
